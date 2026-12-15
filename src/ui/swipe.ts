@@ -13,6 +13,15 @@ export type SwipeAction = 'none' | 'scoreLeft' | 'scoreRight' | 'undo' | 'redo';
 
 export type SwipeMap = Record<SwipeDir, SwipeAction>;
 
+/**
+ * 兩個加分方向指的是「位置」還是「人」。跟耳機按鍵那組同一回事：
+ * 每一局結束都要換邊，因此兩者在換邊之後會指到不同的人。
+ *
+ * - side   ——「向左滑」永遠加畫面左半邊的分，換邊後就換成加給另一位
+ * - player ——「向左滑」永遠加同一位選手的分，不管他這一局站在哪一邊
+ */
+export type SwipeFollow = 'side' | 'player';
+
 export const DEFAULT_SWIPE_MAP: SwipeMap = {
   left: 'scoreLeft',
   right: 'scoreRight',

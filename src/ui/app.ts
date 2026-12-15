@@ -398,6 +398,12 @@ export class App {
       });
     }
 
+    $('swipeFollow').addEventListener('change', () => {
+      this.prefs.swipeFollow = $<HTMLSelectElement>('swipeFollow').value === 'player' ? 'player' : 'side';
+      store.savePrefs(this.prefs);
+      this.renderSwipeMap();
+    });
+
     $('btnSwipeReset').addEventListener('click', () => {
       this.prefs.swipeMap = { ...DEFAULT_SWIPE_MAP };
       store.savePrefs(this.prefs);
@@ -841,11 +847,23 @@ export class App {
     $('swSwipe').setAttribute('aria-checked', String(this.prefs.swipe));
     $('swipeFields').hidden = !this.prefs.swipe;
 
+    const byPlayer = this.prefs.swipeFollow === 'player';
+    $<HTMLSelectElement>('swipeFollow').value = this.prefs.swipeFollow;
+
+    // 選項名稱跟著模式走，否則「左邊加分」在跟著選手時是錯的說明。
+    const [a, b] = this.config.players;
+    const label = (action: SwipeAction): string => {
+      if (!byPlayer) return SWIPE_ACTION_LABELS[action];
+      if (action === 'scoreLeft') return `${a} 加分`;
+      if (action === 'scoreRight') return `${b} 加分`;
+      return SWIPE_ACTION_LABELS[action];
+    };
+
     for (const [dir, id] of SWIPE_FIELDS) {
       const sel = $<HTMLSelectElement>(id);
       sel.replaceChildren(
         ...(Object.keys(SWIPE_ACTION_LABELS) as SwipeAction[]).map(
-          (a) => new Option(SWIPE_ACTION_LABELS[a], a),
+          (action) => new Option(label(action), action),
         ),
       );
       sel.value = this.prefs.swipeMap[dir];
@@ -985,10 +1003,21 @@ export class App {
   private runSwipe(action: SwipeAction): void {
     if (action === 'none') return;
     if (!this.passesGap()) return;
-    if (action === 'scoreLeft') this.addPoint('left');
-    else if (action === 'scoreRight') this.addPoint('right');
-    else if (action === 'undo') this.undoByGesture();
-    else this.redoByGesture();
+    if (action === 'undo') {
+      this.undoByGesture();
+      return;
+    }
+    if (action === 'redo') {
+      this.redoByGesture();
+      return;
+    }
+    // 跟著選手：不管這一局站在哪一邊，同一個方向永遠加給同一位。
+    // 跟著位置：加畫面上那一半邊的分，換邊之後就換成加給另一位。
+    if (this.prefs.swipeFollow === 'player') {
+      this.addPointTo(action === 'scoreLeft' ? 0 : 1, 'tap');
+    } else {
+      this.addPoint(action === 'scoreLeft' ? 'left' : 'right');
+    }
   }
 
   /**

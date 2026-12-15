@@ -1,7 +1,7 @@
 import { DEFAULT_VOCAB } from './audio/stt';
 import { DEFAULT_MEDIA_MAP } from './audio/mediakeys';
 import { DEFAULT_SWIPE_MAP } from './ui/swipe';
-import type { SwipeAction, SwipeMap } from './ui/swipe';
+import type { SwipeAction, SwipeFollow, SwipeMap } from './ui/swipe';
 import type { MediaFollow, MediaKeyBinding, MediaKeyMap } from './audio/mediakeys';
 import type { Vocabulary } from './audio/stt';
 import type { BestOf, MatchConfig, MatchEvent, PlayerIndex } from './rules/types';
@@ -104,6 +104,8 @@ export interface Prefs {
   swipe: boolean;
   /** 四個滑動方向各自做什麼 */
   swipeMap: SwipeMap;
+  /** 兩個加分方向跟著位置還是跟著人 */
+  swipeFollow: SwipeFollow;
   /** 球權改用紅色底線（強光模式），並關閉色暈的呼吸與加深 */
   serveBar: boolean;
   /** 指定的播報語音；null 代表自動挑選中文語音。 */
@@ -130,6 +132,7 @@ export const DEFAULT_PREFS: Prefs = {
   autoFullscreen: true,
   swipe: true,
   swipeMap: DEFAULT_SWIPE_MAP,
+  swipeFollow: 'side',
   serveBar: false,
   voiceURI: null,
   rate: 1.05,
@@ -179,6 +182,7 @@ export function loadPrefs(): Prefs {
         typeof v.autoFullscreen === 'boolean' ? v.autoFullscreen : DEFAULT_PREFS.autoFullscreen,
       swipe: typeof v.swipe === 'boolean' ? v.swipe : DEFAULT_PREFS.swipe,
       swipeMap: readSwipeMap(v.swipeMap),
+      swipeFollow: v.swipeFollow === 'player' ? 'player' : DEFAULT_PREFS.swipeFollow,
       serveBar: typeof v.serveBar === 'boolean' ? v.serveBar : DEFAULT_PREFS.serveBar,
       voiceURI: typeof v.voiceURI === 'string' && v.voiceURI ? v.voiceURI : null,
       rate: typeof v.rate === 'number' && v.rate >= 0.6 && v.rate <= 1.6 ? v.rate : DEFAULT_PREFS.rate,
