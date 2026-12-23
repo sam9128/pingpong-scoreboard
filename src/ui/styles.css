@@ -5,6 +5,9 @@
  */
 
 :root {
+  /* 捲軸、下拉選單、滑桿軌道等原生元件跟著用深色 */
+  color-scheme: dark;
+
   /* ── 底層與表面 ───────────────────────────────── */
   --bg-deep: #020203;
   --bg-base: #050506;
@@ -293,6 +296,14 @@ body {
   text-transform: uppercase;
 }
 
+/* legend 不是 flex 項目，吃不到 .field 的 gap，間距要自己給 */
+.field > legend {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: calc(var(--u) * 1);
+}
+
 .field input {
   background: var(--bg-elevated);
   border: 1px solid var(--border-hover);
@@ -323,6 +334,10 @@ body {
 
 .segmented button {
   flex: 1;
+  /* 選手名最長 12 字，放不下就截斷，不能把隔壁欄位擠掉 */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
@@ -349,12 +364,14 @@ body {
   font-weight: 600;
 }
 
-/* 格線的第六格：與前面的欄位同一列，按鈕對齊隔壁控制項的下緣 */
+/* 格線的第六格：與前面的欄位同一列，按鈕填滿整格 */
 .setup-actions {
-  display: flex;
   flex-direction: row;
-  justify-content: flex-end;
   gap: calc(var(--u) * 1.2);
+}
+
+.setup-actions button {
+  flex: 1;
 }
 
 button.primary,
@@ -365,7 +382,7 @@ button.ghost {
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  padding: calc(var(--u) * 1.4) calc(var(--u) * 2.2);
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 0.6);
   cursor: pointer;
   border: 0;
   transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease),
@@ -875,11 +892,14 @@ button.ghost:active {
 }
 
 .timeout-btn {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  /* 深底亮字：底下可能是濃橘或濃青的色暈，半透明白底撐不起對比 */
+  background: rgba(10, 10, 12, 0.72);
+  border: 1px solid var(--border-hover);
+  min-width: 72px;
+  min-height: 44px;
   border-radius: 999px;
   box-shadow: var(--inner-highlight);
-  color: var(--fg-muted);
+  color: var(--fg);
   font: inherit;
   font-size: clamp(20px, 2.3vw, 25px);
   padding: 9px 20px;
@@ -970,7 +990,7 @@ button.ghost:active {
 
 .banner {
   position: absolute;
-  inset: auto 0 76px;
+  inset: auto 0 92px;
   margin: auto;
   width: fit-content;
   max-width: 88vw;
@@ -998,6 +1018,21 @@ button.ghost:active {
   bottom: 132px;
 }
 
+/* 計數列就在底部正中央，結束鍵若還留在原位會蓋住 13 板計數器，一按就變成結束比賽 */
+.board:has(.rally:not([hidden])) .fab-end {
+  left: max(12px, env(safe-area-inset-left));
+  transform: none;
+}
+
+.board:has(.rally:not([hidden])) .toast {
+  bottom: 104px;
+}
+
+/* 橫幅與提示同時出現時，橫幅再往上讓一層 */
+.board:has(.toast:not([hidden])) .banner {
+  bottom: 180px;
+}
+
 @keyframes riseIn {
   from {
     opacity: 0;
@@ -1007,7 +1042,8 @@ button.ghost:active {
 
 .toast {
   position: absolute;
-  inset: auto 0 20px;
+  /* 停在結束鍵 ✕ 之上，不互相遮住 */
+  inset: auto 0 92px;
   margin: auto;
   width: fit-content;
   max-width: 88vw;
@@ -1043,10 +1079,76 @@ button.ghost:active {
 
 /* ── 設定面板 ───────────────────────────────────────────── */
 
-.settings-card {
-  width: min(560px, 100%);
+/* 標題列固定、只有內容捲動 */
+.modal-card.settings-card {
+  display: flex;
+  flex-direction: column;
+  width: min(1000px, 100%);
+  max-width: none;
   max-height: 88dvh;
+  padding: 0;
+  overflow: hidden;
+}
+
+.settings-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-head h2 {
+  flex: none;
+  margin: 0;
+}
+
+.settings-done {
+  flex: none;
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 24px;
+  background: var(--accent);
+  border: 0;
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings-body {
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 20px 6px;
+}
+
+.settings-cols {
+  display: grid;
+  gap: 0 16px;
+  align-items: start;
+}
+
+.settings-cols > section {
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .settings-cols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.set-heading {
+  margin: 0 2px 8px;
+  color: var(--fg-muted);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 /* 下拉、滑桿、文字欄位共用的一列 */
@@ -1136,15 +1238,11 @@ button.ghost:active {
   outline: none;
 }
 
-.set-details {
-  margin-bottom: 14px;
-}
-
 .set-details summary {
   color: var(--fg);
   cursor: pointer;
   font-size: 23px;
-  padding: 10px 2px;
+  padding: 10px 16px;
   list-style: none;
 }
 
@@ -1165,7 +1263,12 @@ button.ghost:active {
   color: var(--fg-muted);
   font-size: 21px;
   line-height: 1.6;
-  margin: 8px 2px 0;
+  margin: 0;
+  padding: 4px 16px 12px;
+}
+
+.set-note:empty {
+  display: none;
 }
 
 .set-group {
@@ -1187,7 +1290,7 @@ button.ghost:active {
   padding: 14px 16px;
 }
 
-.switch-row + .switch-row {
+.switch-row:not(:first-child) {
   border-top: 1px solid var(--border);
 }
 
@@ -1249,18 +1352,24 @@ button.ghost:active {
   cursor: default;
 }
 
-.set-row-actions {
-  flex-direction: row;
+/* 1px 的縫透出底色當分隔線，兩欄或四欄都不必另外算邊框 */
+.match-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
 }
 
-.set-row-actions .set-action {
-  flex: 1;
+.match-actions .set-action {
+  background: var(--bg-elevated);
   border-top: 0;
   text-align: center;
 }
 
-.set-row-actions .set-action + .set-action {
-  border-left: 1px solid var(--border);
+@media (min-width: 760px) {
+  .match-actions {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .set-action {
@@ -1281,8 +1390,7 @@ button.ghost:active {
 }
 
 .set-action:disabled {
-  color: var(--fg-muted);
-  opacity: 0.45;
+  color: rgba(255, 255, 255, 0.3);
   cursor: default;
 }
 
@@ -1290,10 +1398,14 @@ button.ghost:active {
   color: var(--danger);
 }
 
-.set-meta {
+.settings-head .set-meta {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
   color: var(--fg-muted);
-  font-size: 21px;
-  margin: 0 0 18px;
+  font-size: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ── 對話框 ─────────────────────────────────────────────── */
@@ -1376,6 +1488,12 @@ button.ghost:active {
   box-shadow: var(--shadow-accent);
   color: #fff;
   font-weight: 600;
+}
+
+/* 不可復原的動作：紅字、不搶主色，主色留給「取消」 */
+.modal-actions button.danger {
+  border-color: rgba(229, 72, 77, 0.45);
+  color: #ff7a7e;
 }
 
 /* ── Focus ring：鍵盤操作永遠看得見 ─────────────────────── */
@@ -1494,11 +1612,17 @@ button.ghost:active {
   }
 
   .board {
-    --score-size: min(calc(var(--usable-h) * 0.6), calc(var(--usable-w) * 0.28));
+    /* 寬度係數由最壞情況決定：兩側都是兩位數時，兩個比分加中央面板剛好排滿 */
+    --score-size: min(calc(var(--usable-h) * 0.7), calc(var(--usable-w) * 0.315));
+  }
+
+  /* 數字墨跡下方還有一截空字框，底線往上收進去才不會壓到暫停鍵 */
+  .court::after {
+    margin-top: calc(var(--score-size) * -0.1);
   }
 
   .score {
-    padding: 2px 14px;
+    padding: 2px 6px;
     /* padding 簡寫會蓋掉基準樣式的置中補償，這裡要補回來 */
     padding-bottom: calc(2px + 2 * var(--score-nudge, 0em));
   }
@@ -1539,9 +1663,13 @@ button.ghost:active {
     border-width: 1.5px;
   }
 
+  .court-foot {
+    bottom: max(6px, env(safe-area-inset-bottom));
+  }
+
   .timeout-btn {
-    font-size: 15px;
-    padding: 5px 12px;
+    font-size: 16px;
+    padding: 5px 14px;
   }
 
   .fab {
@@ -1579,7 +1707,7 @@ button.ghost:active {
   }
 
   .banner {
-    inset: auto 0 40px;
+    inset: auto 0 68px;
     font-size: 23px;
     padding: 8px 22px;
   }
@@ -1589,20 +1717,70 @@ button.ghost:active {
   }
 
   .toast {
-    inset: auto 0 6px;
+    inset: auto 0 68px;
     font-size: 16px;
     padding: 6px 14px;
   }
 
+  /* 計數列吃掉約 62px，比分跟著縮，否則會擠到暫停鍵 */
+  .board:has(.rally:not([hidden])) {
+    --usable-h: calc(100dvh - 2 * var(--safe-y) - 62px);
+  }
+
+  .board:has(.rally:not([hidden])) .toast {
+    bottom: 72px;
+  }
+
+  .board:has(.toast:not([hidden])) .banner {
+    bottom: 126px;
+  }
+
   /* 對話框在矮螢幕要能捲動，否則按鈕會被切掉 */
   .modal-backdrop {
-    padding: 8px;
+    padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
   }
 
   .modal-card {
     max-height: calc(100dvh - 16px);
     overflow-y: auto;
     padding: 16px 20px;
+  }
+
+  .modal-card.settings-card {
+    padding: 0;
+    overflow: hidden;
+    max-height: calc(100dvh - 16px);
+  }
+
+  .settings-head {
+    padding: 6px 12px;
+  }
+
+  .settings-head h2 {
+    font-size: 21px;
+    margin: 0;
+  }
+
+  .settings-head .set-meta {
+    font-size: 15px;
+    margin: 0;
+  }
+
+  .settings-done {
+    font-size: 17px;
+  }
+
+  .settings-body {
+    padding: 10px 12px 2px;
+  }
+
+  .settings-cols {
+    column-gap: 12px;
+  }
+
+  .set-heading {
+    font-size: 14px;
+    margin-bottom: 5px;
   }
 
   .modal-card h2 {
@@ -1619,12 +1797,16 @@ button.ghost:active {
   .modal-actions button {
     font-size: 19px;
     padding: 11px 16px;
-    min-width: 120px;
+    min-width: 134px;
   }
 
   .switch-row,
   .set-action {
     padding: 9px 12px;
+  }
+
+  .set-details summary {
+    padding: 11px 12px;
   }
 
   .switch-text b {
@@ -1643,10 +1825,6 @@ button.ghost:active {
     margin-bottom: 10px;
   }
 
-  .set-meta {
-    margin-bottom: 12px;
-  }
-
   .set-row,
   .set-field {
     padding: 8px 12px;
@@ -1661,6 +1839,7 @@ button.ghost:active {
 
   .set-note {
     font-size: 15px;
+    padding: 2px 12px 10px;
   }
 
   /* 大範圍模糊在手機 GPU 上成本偏高，縮小半徑 */
@@ -1679,7 +1858,12 @@ button.ghost:active {
   }
 
   .setup-grid {
-    row-gap: calc(var(--u) * 1.4);
+    row-gap: calc(var(--u) * 2);
+  }
+
+  .field input,
+  .segmented button {
+    padding-block: calc(var(--u) * 2.2);
   }
 }
 

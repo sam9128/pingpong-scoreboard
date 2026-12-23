@@ -193,190 +193,189 @@
     <!-- ── 設定面板：進階選項收納於此 ─────────────────────── -->
     <div class="modal-backdrop" id="settings" hidden>
       <div class="modal-card settings-card" role="dialog" aria-modal="true" aria-labelledby="setTitle">
-        <h2 id="setTitle">設定</h2>
+        <!-- 標題列不隨內容捲動，「完成」隨時按得到 -->
+        <header class="settings-head">
+          <h2 id="setTitle">設定</h2>
+          <p class="set-meta" id="setMeta"></p>
+          <button class="settings-done" id="setClose">完成</button>
+        </header>
 
-        <div class="set-group set-row-actions" id="matchActions">
-          <button class="set-action" id="btnUndo">↺ 復原上一個動作</button>
-          <button class="set-action" id="btnRedo">↻ 重做</button>
-        </div>
-
-        <div class="set-group">
-          <div class="switch-row">
-            <span class="switch-text">
-              <b>語音播報</b>
-              <small>得分後依裁判習慣先報發球方分數</small>
-            </span>
-            <button class="switch" id="swTts" role="switch" aria-checked="true">
-              <span class="switch-knob"></span>
-            </button>
+        <div class="settings-body">
+          <!-- 比賽中才有的動作，首頁開設定時整組隱藏 -->
+          <div class="set-group match-actions" id="matchActions">
+            <button class="set-action" id="btnUndo">↺ 復原上一步</button>
+            <button class="set-action" id="btnRedo">↻ 重做</button>
+            <button class="set-action" id="setExpedite">輪換發球法</button>
+            <button class="set-action warn" id="setNew">結束比賽</button>
           </div>
 
-          <div class="switch-row">
-            <span class="switch-text">
-              <b>語音計分</b>
-              <small id="sttHint"
-                >說「左邊得分」「取消」等指令；需要網路連線，行動裝置會有收音提示音。</small
-              >
-            </span>
-            <button class="switch" id="swStt" role="switch" aria-checked="false">
-              <span class="switch-knob"></span>
-            </button>
-          </div>
+          <div class="settings-cols">
+            <section>
+              <h3 class="set-heading">計分方式</h3>
+              <div class="set-group">
+                <div class="switch-row">
+                  <span class="switch-text">
+                    <b>滑動手勢</b>
+                    <small>在計分板上滑動計分；點擊與雙擊維持原本的作用。</small>
+                  </span>
+                  <button class="switch" id="swSwipe" role="switch" aria-checked="true" aria-label="滑動手勢">
+                    <span class="switch-knob"></span>
+                  </button>
+                </div>
+                <details class="set-details" id="swipeFields">
+                  <summary>自訂滑動手勢</summary>
+                  <div class="set-row">
+                    <label class="set-label" for="swipeFollow">加分對象</label>
+                    <select class="set-select" id="swipeFollow">
+                      <option value="side">跟著位置（左／右半邊）</option>
+                      <option value="player">跟著選手（換邊後不變）</option>
+                    </select>
+                  </div>
+                  <div class="set-row">
+                    <label class="set-label" id="swipeLeftLabel" for="swipeLeft">向左滑</label>
+                    <select class="set-select" id="swipeLeft"></select>
+                  </div>
+                  <div class="set-row">
+                    <label class="set-label" id="swipeRightLabel" for="swipeRight">向右滑</label>
+                    <select class="set-select" id="swipeRight"></select>
+                  </div>
+                  <div class="set-row">
+                    <label class="set-label" id="swipeUpLabel" for="swipeUp">向上滑</label>
+                    <select class="set-select" id="swipeUp"></select>
+                  </div>
+                  <div class="set-row">
+                    <label class="set-label" id="swipeDownLabel" for="swipeDown">向下滑</label>
+                    <select class="set-select" id="swipeDown"></select>
+                  </div>
+                  <button class="set-action" id="btnSwipeReset">還原預設手勢</button>
+                </details>
 
-          <div class="set-row">
-            <label class="set-label" for="rngInputGap">指令間隔 <b id="inputGapVal">300 ms</b></label>
-            <input class="set-range" id="rngInputGap" type="range" min="0" max="1000" step="50" />
-          </div>
-          <p class="set-note">
-            滑動與耳機按鍵在這段時間內只算一次，用來擋掉手滑或按鍵彈跳造成的重複觸發；耳機的「連按兩下加分鍵」不受限制。
-          </p>
+                <div class="switch-row">
+                  <span class="switch-text">
+                    <b>耳機按鍵計分</b>
+                    <small id="mediaKeysHint"
+                      >用藍牙耳機的按鍵計分；連上耳機後語音播報也會改從耳機出聲。</small
+                    >
+                  </span>
+                  <button class="switch" id="swMediaKeys" role="switch" aria-checked="false" aria-label="耳機按鍵計分">
+                    <span class="switch-knob"></span>
+                  </button>
+                </div>
+                <details class="set-details">
+                  <summary>自訂耳機按鍵</summary>
+                  <div class="set-row">
+                    <label class="set-label" for="mapFollow">加分對象</label>
+                    <select class="set-select" id="mapFollow">
+                      <option value="side">跟著位置（左／右半邊）</option>
+                      <option value="player">跟著選手（換邊後不變）</option>
+                    </select>
+                  </div>
+                  <div class="set-row">
+                    <label class="set-label" id="mapLeftLabel" for="mapLeft">左邊加分</label>
+                    <select class="set-select" id="mapLeft"></select>
+                  </div>
+                  <div class="set-row">
+                    <label class="set-label" id="mapRightLabel" for="mapRight">右邊加分</label>
+                    <select class="set-select" id="mapRight"></select>
+                  </div>
+                  <div class="set-row">
+                    <label class="set-label" for="mapUndo">復原上一步</label>
+                    <select class="set-select" id="mapUndo"></select>
+                  </div>
+                  <button class="set-action" id="btnMapReset">還原預設對應</button>
+                  <p class="set-note">
+                    多數耳機：單擊 = 播放／暫停、雙擊 = 下一首、三擊 = 上一首；音量鍵無法使用，單擊在部分耳機上會被系統吃掉，那種耳機請把復原改成「連按兩下加分鍵」。
+                  </p>
+                  <p class="set-note" id="mediaDiag"></p>
+                </details>
 
-          <div class="switch-row">
-            <span class="switch-text">
-              <b>滑動手勢</b>
-              <small>在計分板上滑動計分；點擊與雙擊維持原本的作用。</small>
-            </span>
-            <button class="switch" id="swSwipe" role="switch" aria-checked="true">
-              <span class="switch-knob"></span>
-            </button>
-          </div>
+                <div class="set-row">
+                  <label class="set-label" for="rngInputGap">指令間隔 <b id="inputGapVal">300 ms</b></label>
+                  <input class="set-range" id="rngInputGap" type="range" min="0" max="1000" step="50" />
+                </div>
+                <p class="set-note">
+                  滑動與耳機按鍵在這段時間內只算一次，用來擋掉手滑或按鍵彈跳造成的重複觸發；耳機的「連按兩下加分鍵」不受限制。
+                </p>
 
-          <details class="set-details" id="swipeFields">
-            <summary>自訂滑動手勢</summary>
-            <div class="set-group">
-            <div class="set-row">
-              <label class="set-label" for="swipeFollow">加分對象</label>
-              <select class="set-select" id="swipeFollow">
-                <option value="side">跟著位置（左／右半邊）</option>
-                <option value="player">跟著選手（換邊後不變）</option>
-              </select>
-            </div>
-            <div class="set-row">
-              <label class="set-label" id="swipeLeftLabel" for="swipeLeft">向左滑</label>
-              <select class="set-select" id="swipeLeft"></select>
-            </div>
-            <div class="set-row">
-              <label class="set-label" id="swipeRightLabel" for="swipeRight">向右滑</label>
-              <select class="set-select" id="swipeRight"></select>
-            </div>
-            <div class="set-row">
-              <label class="set-label" id="swipeUpLabel" for="swipeUp">向上滑</label>
-              <select class="set-select" id="swipeUp"></select>
-            </div>
-            <div class="set-row">
-              <label class="set-label" id="swipeDownLabel" for="swipeDown">向下滑</label>
-              <select class="set-select" id="swipeDown"></select>
-            </div>
-            <button class="set-action" id="btnSwipeReset">還原預設手勢</button>
-            </div>
-          </details>
-
-          <div class="switch-row">
-            <span class="switch-text">
-              <b>耳機按鍵計分</b>
-              <small id="mediaKeysHint"
-                >用藍牙耳機的按鍵計分；連上耳機後語音播報也會改從耳機出聲。</small
-              >
-            </span>
-            <button class="switch" id="swMediaKeys" role="switch" aria-checked="false">
-              <span class="switch-knob"></span>
-            </button>
-          </div>
-
-          <details class="set-details">
-            <summary>自訂耳機按鍵</summary>
-            <div class="set-group">
-              <div class="set-row">
-                <label class="set-label" for="mapFollow">加分對象</label>
-                <select class="set-select" id="mapFollow">
-                  <option value="side">跟著位置（左／右半邊）</option>
-                  <option value="player">跟著選手（換邊後不變）</option>
-                </select>
+                <div class="switch-row">
+                  <span class="switch-text">
+                    <b>語音計分</b>
+                    <small id="sttHint"
+                      >說「左邊得分」「取消」等指令；需要網路連線，行動裝置會有收音提示音。</small
+                    >
+                  </span>
+                  <button class="switch" id="swStt" role="switch" aria-checked="false" aria-label="語音計分">
+                    <span class="switch-knob"></span>
+                  </button>
+                </div>
+                <details class="set-details">
+                  <summary>自訂語音計分指令</summary>
+                  <label class="set-field"><span>左方得分</span><input id="vocLeft" type="text" autocomplete="off" /></label>
+                  <label class="set-field"><span>右方得分</span><input id="vocRight" type="text" autocomplete="off" /></label>
+                  <label class="set-field"><span>撤銷</span><input id="vocUndo" type="text" autocomplete="off" /></label>
+                  <label class="set-field"><span>暫停</span><input id="vocTimeout" type="text" autocomplete="off" /></label>
+                  <label class="set-field"><span>明確計分詞</span><input id="vocPoint" type="text" autocomplete="off" /></label>
+                  <button class="set-action" id="btnVocabReset">還原預設指令</button>
+                  <p class="set-note">用「、」或逗號分隔多個說法；選手姓名永遠可用。</p>
+                </details>
               </div>
-              <div class="set-row">
-                <label class="set-label" id="mapLeftLabel" for="mapLeft">左邊加分</label>
-                <select class="set-select" id="mapLeft"></select>
+            </section>
+
+            <section>
+              <h3 class="set-heading">語音播報</h3>
+              <div class="set-group">
+                <div class="switch-row">
+                  <span class="switch-text">
+                    <b>語音播報</b>
+                    <small>得分後依裁判習慣先報發球方分數</small>
+                  </span>
+                  <button class="switch" id="swTts" role="switch" aria-checked="true" aria-label="語音播報">
+                    <span class="switch-knob"></span>
+                  </button>
+                </div>
+                <div class="set-row">
+                  <label class="set-label" for="selVoice">播報聲音</label>
+                  <select class="set-select" id="selVoice"></select>
+                </div>
+                <div class="set-row">
+                  <label class="set-label" for="rngRate">語速 <b id="rateVal">1.05×</b></label>
+                  <input class="set-range" id="rngRate" type="range" min="0.6" max="1.6" step="0.05" />
+                </div>
+                <button class="set-action" id="btnPreview">試聽播報</button>
+                <button class="set-action" id="btnVoiceTest">語音引擎診斷</button>
+                <p class="set-note" id="voiceDiag"></p>
               </div>
-              <div class="set-row">
-                <label class="set-label" id="mapRightLabel" for="mapRight">右邊加分</label>
-                <select class="set-select" id="mapRight"></select>
+
+              <h3 class="set-heading">顯示</h3>
+              <div class="set-group">
+                <div class="switch-row">
+                  <span class="switch-text">
+                    <b>紅色底線球權</b>
+                    <small>改用比分下方的紅色底線標示發球方，適合強光或戶外。</small>
+                  </span>
+                  <button class="switch" id="swServeBar" role="switch" aria-checked="false" aria-label="紅色底線球權">
+                    <span class="switch-knob"></span>
+                  </button>
+                </div>
+                <div class="switch-row">
+                  <span class="switch-text">
+                    <b>自動全螢幕</b>
+                    <small>開始比賽時進入全螢幕；關掉就不會跳退出提示，但網址列會留著。</small>
+                  </span>
+                  <button class="switch" id="swAutoFs" role="switch" aria-checked="true" aria-label="自動全螢幕">
+                    <span class="switch-knob"></span>
+                  </button>
+                </div>
+                <button class="set-action" id="setFullscreen">全螢幕並鎖定橫向</button>
               </div>
-              <div class="set-row">
-                <label class="set-label" for="mapUndo">返回（復原上一步）</label>
-                <select class="set-select" id="mapUndo"></select>
+
+              <h3 class="set-heading">版本</h3>
+              <div class="set-group">
+                <button class="set-action" id="setUpdate">檢查更新</button>
+                <p class="set-note" id="updateNote"></p>
               </div>
-              <button class="set-action" id="btnMapReset">還原預設對應</button>
-            </div>
-            <p class="set-note">
-              多數耳機：單擊 = 播放／暫停、雙擊 = 下一首、三擊 = 上一首；音量鍵無法使用，單擊在部分耳機上會被系統吃掉，那種耳機請把復原改成「連按兩下加分鍵」。
-            </p>
-            <p class="set-note" id="mediaDiag"></p>
-          </details>
-        </div>
-
-        <div class="set-group">
-          <div class="switch-row">
-            <span class="switch-text">
-              <b>自動全螢幕</b>
-              <small>開始比賽時進入全螢幕；關掉就不會跳退出提示，但網址列會留著。</small>
-            </span>
-            <button class="switch" id="swAutoFs" role="switch" aria-checked="true">
-              <span class="switch-knob"></span>
-            </button>
+            </section>
           </div>
-          <div class="switch-row">
-            <span class="switch-text">
-              <b>紅色底線球權</b>
-              <small>改用比分下方的紅色底線標示發球方，適合強光或戶外。</small>
-            </span>
-            <button class="switch" id="swServeBar" role="switch" aria-checked="false">
-              <span class="switch-knob"></span>
-            </button>
-          </div>
-        </div>
-
-        <div class="set-group" id="voiceGroup">
-          <div class="set-row">
-            <label class="set-label" for="selVoice">播報聲音</label>
-            <select class="set-select" id="selVoice"></select>
-          </div>
-          <div class="set-row">
-            <label class="set-label" for="rngRate">語速 <b id="rateVal">1.05×</b></label>
-            <input class="set-range" id="rngRate" type="range" min="0.6" max="1.6" step="0.05" />
-          </div>
-          <button class="set-action" id="btnPreview">試聽播報</button>
-          <button class="set-action" id="btnVoiceTest">語音引擎診斷</button>
-          <p class="set-note" id="voiceDiag"></p>
-        </div>
-
-        <details class="set-details">
-          <summary>自訂語音計分指令</summary>
-          <div class="set-group">
-            <label class="set-field"><span>左方得分</span><input id="vocLeft" type="text" autocomplete="off" /></label>
-            <label class="set-field"><span>右方得分</span><input id="vocRight" type="text" autocomplete="off" /></label>
-            <label class="set-field"><span>撤銷</span><input id="vocUndo" type="text" autocomplete="off" /></label>
-            <label class="set-field"><span>暫停</span><input id="vocTimeout" type="text" autocomplete="off" /></label>
-            <label class="set-field"><span>明確計分詞</span><input id="vocPoint" type="text" autocomplete="off" /></label>
-            <button class="set-action" id="btnVocabReset">還原預設指令</button>
-          </div>
-          <p class="set-note">用「、」或逗號分隔多個說法；選手姓名永遠可用。</p>
-        </details>
-
-        <div class="set-group">
-          <button class="set-action" id="setUpdate">檢查更新</button>
-          <p class="set-note" id="updateNote"></p>
-        </div>
-
-        <div class="set-group">
-          <button class="set-action" id="setFullscreen">全螢幕並鎖定橫向</button>
-          <button class="set-action" id="setExpedite">啟動輪換發球法</button>
-          <button class="set-action warn" id="setNew">結束並開新比賽</button>
-        </div>
-
-        <p class="set-meta" id="setMeta"></p>
-
-        <div class="modal-actions">
-          <button class="accent" id="setClose">完成</button>
         </div>
       </div>
     </div>

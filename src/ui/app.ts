@@ -86,6 +86,7 @@ const MAP_FIELDS: [MediaKeyRole, string][] = [
 interface ModalAction {
   label: string;
   accent?: boolean;
+  danger?: boolean;
   onClick: () => void;
 }
 
@@ -592,8 +593,6 @@ export class App {
     // 首頁也能開設定，但比賽相關的項目此時無意義，一律隱藏。
     const inMatch = !$('board').hidden;
     $('matchActions').hidden = !inMatch;
-    $('setExpedite').hidden = !inMatch;
-    $('setNew').hidden = !inMatch;
     $('setMeta').hidden = !inMatch;
     if (inMatch) this.renderSettings();
 
@@ -1481,6 +1480,7 @@ export class App {
         const btn = document.createElement('button');
         btn.textContent = a.label;
         if (a.accent) btn.className = 'accent';
+        if (a.danger) btn.className = 'danger';
         btn.addEventListener('click', a.onClick);
         return btn;
       }),
@@ -1529,14 +1529,14 @@ export class App {
   private confirmNewMatch(): void {
     this.showModal('結束目前比賽？', '這場比賽的所有記錄會被清除，且無法復原。', [
       {
-        label: '確定，結束並重新開始',
-        accent: true,
+        label: '結束並清除',
+        danger: true,
         onClick: () => {
           this.closeModal();
           this.newMatch();
         },
       },
-      { label: '取消', onClick: () => this.closeModal() },
+      { label: '取消', accent: true, onClick: () => this.closeModal() },
     ]);
   }
 
