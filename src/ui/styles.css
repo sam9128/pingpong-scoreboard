@@ -996,8 +996,10 @@ button.ghost:active {
   --score-size: min(calc(var(--usable-h) * 0.5), calc(var(--usable-w) * 0.275));
 }
 
+/* 橫幅與提示要疊在比分（z-index: 1）之上 */
 .banner {
   position: absolute;
+  z-index: 3;
   inset: auto 0 92px;
   margin: auto;
   width: fit-content;
@@ -1050,6 +1052,7 @@ button.ghost:active {
 
 .toast {
   position: absolute;
+  z-index: 3;
   /* 停在結束鍵 ✕ 之上，不互相遮住 */
   inset: auto 0 92px;
   margin: auto;
@@ -1558,9 +1561,37 @@ button.ghost:active {
     --serve-anim-name: serveReachY;
   }
 
-  /* 直向的球場矮很多，底線收窄一點 */
+  /* 底線收窄一點，並往上收進數字下方的空字框 */
   .court::after {
     width: calc(var(--score-size) * 0.95);
+    margin-top: calc(var(--score-size) * -0.1);
+  }
+
+  /* 直向缺的是高度、寬度很充裕：暫停鍵移到球場右下角，高度全留給比分 */
+  .court-foot {
+    left: auto;
+    right: max(16px, env(safe-area-inset-right));
+    transform: none;
+  }
+
+  /* 上下內距收掉，字框才不會比球場高而把比分往下推 */
+  .score {
+    padding-top: 0;
+    padding-bottom: calc(2 * var(--score-nudge, 0em));
+  }
+
+  /* 提示放底部中間，左右是結束鍵與暫停鍵 */
+  .toast {
+    bottom: 10px;
+    max-width: calc(100vw - 240px);
+  }
+
+  /* 橫幅放中央面板與下方比分之間的空檔。面板置中，半高約為比分的 0.3 倍再加 21px */
+  .banner {
+    top: calc(var(--safe-y) + var(--usable-h) / 2 + var(--score-size) * 0.3 + 26px);
+    height: fit-content;
+    margin: 0 auto auto;
+    padding: 6px 32px;
   }
 
   #courtL.serving::before,
@@ -1568,7 +1599,7 @@ button.ghost:active {
     background-size: 100% var(--serve-size);
   }
 
-  /* 直向時下方球場的暫停鍵也在正下方，結束鍵改靠左避開 */
+  /* 結束鍵靠左，讓出底部中間 */
   .fab.fab-end {
     left: max(12px, env(safe-area-inset-left));
     transform: none;
@@ -1578,8 +1609,54 @@ button.ghost:active {
     transform: scale(0.94);
   }
 
+  /* 高度那一項由「兩個球場 + 中央面板剛好排滿」推得：面板自己也隨比分變高，
+     其中不隨比分縮放的部分就是扣掉的常數。寬度那一項是兩位數不碰到暫停鍵。 */
   .board {
-    --score-size: min(calc(var(--usable-h) * 0.3), calc(var(--usable-w) * 0.3));
+    --score-size: min(calc(var(--usable-h) * 0.38 - 55px), calc(var(--usable-w) * 0.55));
+  }
+
+  .board:has(.rally:not([hidden])) {
+    --usable-h: calc(100dvh - 2 * var(--safe-y) - 96px);
+  }
+
+  /* 首頁改兩欄：姓名一列、賽制一列、猜先與站位一列、動作鍵一列 */
+  .setup {
+    --u: min(1.3vh, 1.6vw);
+    gap: calc(var(--u) * 4);
+  }
+
+  .setup h1 {
+    font-size: calc(var(--u) * 4.8);
+  }
+
+  .subtitle {
+    font-size: calc(var(--u) * 1.45);
+  }
+
+  .setup-hud {
+    gap: calc(var(--u) * 1.2);
+  }
+
+  .setup-hud .fab {
+    width: calc(var(--u) * 5);
+    height: calc(var(--u) * 5);
+    font-size: calc(var(--u) * 2.4);
+  }
+
+  .setup-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: calc(var(--u) * 3.2) calc(var(--u) * 2);
+  }
+
+  .setup-grid > :nth-child(3),
+  .setup-actions {
+    grid-column: 1 / -1;
+  }
+
+  .field input,
+  .segmented button,
+  .setup-actions button {
+    padding-block: calc(var(--u) * 2);
   }
 }
 
