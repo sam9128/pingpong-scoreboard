@@ -548,7 +548,9 @@ button.ghost:active {
      鏡頭挖孔那一側停在內距邊界，露出一條沒上色的黑邊。安全區改由 .court
      的內距處理，色暈仍然滿版延伸到實體螢幕邊緣。 */
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /* 一定要 minmax(0, …)：單寫 1fr 時，內容的最小寬度會把那一欄撐開，
+     底線出現或比分變兩位數的瞬間，面板與兩側比分就會一起橫移。 */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   /* 沒有明確列高的話，隱含列會被面板內容撐成 auto，
      兩側球場就無法填滿高度、比分會擠在上方。 */
   grid-template-rows: 1fr;
@@ -584,6 +586,7 @@ button.ghost:active {
   --wash-veil: rgba(0, 0, 0, 0.18);
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr auto 1fr;
   justify-items: center;
   padding: clamp(6px, 1.4vh, 16px) var(--court-pad);
@@ -592,15 +595,20 @@ button.ghost:active {
   transition: transform var(--t-quick) var(--ease);
 }
 
-/* 瀏海／鏡頭挖孔：內距一律左右對稱。暫停鍵是絕對定位在 padding box 的 50%，
-   而比分置中於 content box，只有對稱時兩者的中心才會重合。
+/* 瀏海／鏡頭挖孔：只讓開靠螢幕外緣的那一邊。兩邊都讓的話，兩位數比分會放不下。
+   比分因此置中於「挖孔以外」的範圍，而暫停鍵是絕對定位在 padding box 的 50%，
+   要補上 --foot-shift 才會與比分對齊。
    ::before 的色暈同樣定位於 padding box，不受這層內距影響。 */
 #courtL {
-  padding-inline: max(var(--court-pad), env(safe-area-inset-left));
+  --edge-pad: max(var(--court-pad), env(safe-area-inset-left));
+  --foot-shift: calc((var(--edge-pad) - var(--court-pad)) / 2);
+  padding-left: var(--edge-pad);
 }
 
 #courtR {
-  padding-inline: max(var(--court-pad), env(safe-area-inset-right));
+  --edge-pad: max(var(--court-pad), env(safe-area-inset-right));
+  --foot-shift: calc((var(--court-pad) - var(--edge-pad)) / 2);
+  padding-right: var(--edge-pad);
 }
 
 /* 分隔線不再需要 —— 中央的局數面板本身就是分界。 */
@@ -882,7 +890,7 @@ button.ghost:active {
    球場區的可用高度全部留給比分。 */
 .court-foot {
   position: absolute;
-  left: 50%;
+  left: calc(50% + var(--foot-shift, 0px));
   bottom: max(10px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 3;
