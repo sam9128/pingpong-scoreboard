@@ -187,7 +187,6 @@
       <button class="fab fab-end" id="btnEnd" aria-label="結束對局">✕</button>
 
       <div class="banner" id="banner" hidden></div>
-      <div class="toast" id="toast" hidden></div>
     </section>
 
     <!-- ── 設定面板：進階選項收納於此 ─────────────────────── -->
@@ -388,6 +387,9 @@
         <div class="modal-actions" id="modalActions"></div>
       </div>
     </div>
+
+    <!-- 提示放在最外層：首頁也看得到，也不會被設定面板蓋住 -->
+    <div class="toast" id="toast" role="status" hidden></div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

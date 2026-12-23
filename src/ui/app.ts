@@ -87,6 +87,8 @@ interface ModalAction {
   label: string;
   accent?: boolean;
   danger?: boolean;
+  /** 按 Esc 等同按下這顆。倒數這類不該被略過的對話框就不給。 */
+  dismiss?: boolean;
   onClick: () => void;
 }
 
@@ -263,7 +265,7 @@ export class App {
       $('setupHint').textContent = `偵測到未完成的比賽（${new Date(saved.savedAt).toLocaleString('zh-TW')}）。`;
     }
 
-    $('btnStart').addEventListener('click', () => {
+    const start = () => {
       this.config = {
         players: [
           ($('inNameA') as HTMLInputElement).value.trim() || '選手 A',
@@ -285,6 +287,25 @@ export class App {
       this.events = [];
       this.redoStack = [];
       this.enterBoard(true);
+    };
+
+    $('btnStart').addEventListener('click', () => {
+      // 新比賽會蓋掉上一場的記錄，而且「繼續上一場」就在旁邊，先問過再清。
+      if ($('btnResume').hidden || !saved || reduce(saved.config, saved.events).matchOver) {
+        start();
+        return;
+      }
+      this.showModal('放棄未完成的比賽？', '開始新比賽會清除上一場的記錄，且無法復原。', [
+        {
+          label: '清除並開始',
+          danger: true,
+          onClick: () => {
+            this.closeModal();
+            start();
+          },
+        },
+        { label: '取消', accent: true, dismiss: true, onClick: () => this.closeModal() },
+      ]);
     });
   }
 
@@ -585,7 +606,9 @@ export class App {
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !$('settings').hidden) this.closeSettings();
+      if (e.key !== 'Escape') return;
+      if (!$('modal').hidden) $('modalActions').querySelector<HTMLButtonElement>('[data-dismiss]')?.click();
+      else if (!$('settings').hidden) this.closeSettings();
     });
   }
 
@@ -1079,8 +1102,16 @@ export class App {
 
     const isButton = (t: EventTarget | null) => t instanceof HTMLElement && t.closest('button');
 
+    // 按下與放開都在球場上才算點擊。滑鼠從暫停鍵拖出來放開時，pointerup 會落在
+    // 球場上，只看放開的位置就會多加一分。
+    let pressed: number | null = null;
+    el.addEventListener('pointerdown', (e) => {
+      pressed = isButton(e.target) ? null : e.pointerId;
+    });
+
     el.addEventListener('pointerup', (e) => {
-      if (isButton(e.target)) return;
+      if (isButton(e.target) || pressed !== e.pointerId) return;
+      pressed = null;
 
       const now = Date.now();
       if (now - lastTapAt <= DOUBLE_TAP_MS) {
@@ -1241,7 +1272,7 @@ export class App {
         label: '球不在比賽中 — 改由上一分接球者發球',
         onClick: () => this.startExpedite(false),
       },
-      { label: '暫不啟動', onClick: () => this.closeModal() },
+      { label: '暫不啟動', dismiss: true, onClick: () => this.closeModal() },
     ]);
   }
 
@@ -1481,6 +1512,7 @@ export class App {
         btn.textContent = a.label;
         if (a.accent) btn.className = 'accent';
         if (a.danger) btn.className = 'danger';
+        if (a.dismiss) btn.dataset.dismiss = '';
         btn.addEventListener('click', a.onClick);
         return btn;
       }),
@@ -1522,7 +1554,7 @@ export class App {
           this.newMatch();
         },
       },
-      { label: '留在記分板', onClick: () => this.closeModal() },
+      { label: '留在記分板', dismiss: true, onClick: () => this.closeModal() },
     ]);
   }
 
@@ -1536,7 +1568,7 @@ export class App {
           this.newMatch();
         },
       },
-      { label: '取消', accent: true, onClick: () => this.closeModal() },
+      { label: '取消', accent: true, dismiss: true, onClick: () => this.closeModal() },
     ]);
   }
 
@@ -1551,6 +1583,8 @@ export class App {
     this.events = [];
     this.redoStack = [];
     this.state = reduce(this.config, []);
+    // 提示裡的「重做」「取消扣分」屬於剛結束的那一場，不能留到首頁。
+    $('toast').hidden = true;
     $('board').hidden = true;
     $('setup').hidden = false;
     $('btnResume').hidden = true;

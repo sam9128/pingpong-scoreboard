@@ -878,12 +878,34 @@ button.ghost:active {
   transform: scale(1.02);
 }
 
-.court.game-point .score {
-  background-image: linear-gradient(to bottom, #f5cd86, var(--p1));
+/* 局點／賽點：數字維持白色，改在上方掛標籤。發球方的底色又濃又亮，
+   把數字染成琥珀或紅色時對比只剩 1.1～2.3，最關鍵的那一分反而最難讀。 */
+.court.game-point .score::before,
+.court.match-point .score::before {
+  position: absolute;
+  top: calc(var(--score-size) * 0.075);
+  /* 靠左對齊十位數（局點至少 10 分，一定是兩位數），置中會撞到右上角的計時 */
+  left: calc(var(--score-size) * 0.05);
+  transform: translateY(-100%);
+  padding: 0.22em 0.8em;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  font-size: clamp(15px, calc(var(--score-size) * 0.07), 26px);
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
-.court.match-point .score {
-  background-image: linear-gradient(to bottom, #ff9a9d, var(--danger));
+.court.game-point .score::before {
+  content: '局點';
+  background: rgba(10, 10, 12, 0.85);
+  color: #f5cd86;
+}
+
+.court.match-point .score::before {
+  content: '賽點';
+  background: #c4303a;
+  color: #fff;
 }
 
 /* 暫停鍵改為絕對定位：與局數面板、HUD 一樣不佔版面高度，
@@ -1034,12 +1056,12 @@ button.ghost:active {
   transform: none;
 }
 
-.board:has(.rally:not([hidden])) .toast {
+body:has(.board:not([hidden]) .rally:not([hidden])) .toast {
   bottom: 104px;
 }
 
 /* 橫幅與提示同時出現時，橫幅再往上讓一層 */
-.board:has(.toast:not([hidden])) .banner {
+body:has(.toast:not([hidden])) .banner {
   bottom: 180px;
 }
 
@@ -1051,8 +1073,9 @@ button.ghost:active {
 }
 
 .toast {
-  position: absolute;
-  z-index: 3;
+  position: fixed;
+  /* 高於設定面板與對話框（10） */
+  z-index: 20;
   /* 停在結束鍵 ✕ 之上，不互相遮住 */
   inset: auto 0 92px;
   margin: auto;
@@ -1812,11 +1835,11 @@ button.ghost:active {
     --usable-h: calc(100dvh - 2 * var(--safe-y) - 62px);
   }
 
-  .board:has(.rally:not([hidden])) .toast {
+  body:has(.board:not([hidden]) .rally:not([hidden])) .toast {
     bottom: 72px;
   }
 
-  .board:has(.toast:not([hidden])) .banner {
+  body:has(.toast:not([hidden])) .banner {
     bottom: 126px;
   }
 
